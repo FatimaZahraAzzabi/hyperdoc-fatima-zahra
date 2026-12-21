@@ -457,7 +457,7 @@ th { font: 500 11px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: 
     { id: "v1", t: "Video 1: one-minute video describing the hyperdoc", d: "Embedded in this hyperdoc, on the Home card.", on: true },
     { id: "v2", t: "Video 2: video resume (1 minute max)", d: "Embedded in this hyperdoc. Follows the 7 points: greeting, introduction, position, experience, 3 hard skills, 3 soft skills, strong closing.", on: true },
     { id: "v3", t: "Video 3: pitching video (1.5 to 3 minutes)", d: "Embedded in this hyperdoc. Problem, solution, benefit, proof, risks and a clear ask.", on: true },
-    { id: "send", t: "Link sent to the teacher's inbox", d: "Share the hyperdoc, then send the email from the last card.", on: false }
+    { id: "send", t: "Link sent to the teacher's inbox", d: "Send the link of this hyperdoc to a.chalfaouat@enset-media.ac.ma.", on: false }
   ];
 
   /* ---------- helpers ---------- */
@@ -514,12 +514,6 @@ th { font: 500 11px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: 
     "I have completed four internships. At SPELEV Elevator & Industry, I developed Spring Boot backend services, REST APIs and Docker environments, and helped integrate a RAG-based AI agent. I also work with React, Angular, Python, Laravel and Salesforce (two Trailhead badges in Apex).\n\n" +
     "My projects include an industrial compliance platform (Flask, RAG, FAISS) and smart glasses for visually impaired people (YOLOv8, OCR, ESP32-CAM).\n\n" +
     "I am looking for a PFE internship in Full Stack and AI development. Open to opportunities in Morocco. Languages: Arabic, French, English.";
-
-  var EMAIL_BODY = "Dear Prof. Chalfaouat,\n\n" +
-    "I hope you are well. Please find the link to my hyperdoc below:\n\n[PASTE THE HYPERDOC LINK HERE]\n\n" +
-    "Following your remarks, it includes the job announcement, an ATS-friendly and a human resume, a cover letter customised for the announcement, my LinkedIn profile prepared with the checklist, my digital portfolio and the three videos. The introduction video is on the home page.\n\n" +
-    "I remain available for any clarification and I would be grateful for your feedback.\n\n" +
-    "Best regards,\n" + P.name + "\n[Group / class]";
 
   var CARDS = [
     { slug: "home", grp: "home", title: "Home", sum: "Start here: the introduction video and how to explore this hyperdoc.",
@@ -722,13 +716,6 @@ th { font: 500 11px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: 
         var c = getChecks();
         return '<p>These are the items from the teacher\'s message. Tick each one when it is really done. Your ticks stay in this browser.</p><div class="wide" id="checks">' +
           CHECKS.map(function (x) { return '<label class="check"><input type="checkbox" data-check="' + x.id + '"' + (c[x.id] ? " checked" : "") + '><span><b>' + esc(x.t) + "</b><small>" + esc(x.d) + "</small></span></label>"; }).join("") + "</div>";
-      } },
-    { slug: "send-to-teacher", grp: "home", title: "Send to teacher", sum: "Email text to send with the hyperdoc link.",
-      html: function () {
-        return "<p>When the hyperdoc is published, set its sharing so anyone with the link can view it, then send the email.</p>" +
-          '<h4>To</h4><div class="row"><span class="doc" id="mail-to" style="padding:8px 12px">' + esc(P.teacher) + '</span><button class="copy alt" type="button" data-copy="mail-to">Copy address</button></div>' +
-          '<h4>Subject</h4><div class="row"><span class="doc" id="mail-sub" style="padding:8px 12px">Hyperdoc submission: Fatima Zahra AZZABI</span><button class="copy alt" type="button" data-copy="mail-sub">Copy subject</button></div>' +
-          '<h4>Message</h4><div class="wide">' + copyBlock("mail-body", EMAIL_BODY) + "</div>";
       } }
   ];
   var N = CARDS.length;
