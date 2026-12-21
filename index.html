@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fatima Zahra Azzabi hyperdoc</title>
+<meta name="description" content="Hyperdoc of Fatima Zahra Azzabi: application kit for a final-year Full Stack and AI internship.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout concept: a full-screen 3D stage of 16 cards that morph between globe, spiral, ring and wall; a right drawer shows the full content of the chosen card. */
+:root {
+  --bg: #e6ebf2;
+  --bg2: #f6f8fb;
+  --ink: #0f1a2c;
+  --muted: #55647c;
+  --line: #b7c3d5;
+  --card: #fbfcfe;
+  --panel: #f8fafc;
+  --doc: #eef2f7;
+  --dot: #c3cddb;
+  --teal: #0a7a76;
+  --saffron: #a8680a;
+  --blue: #2c58c9;
+  --shade: rgba(15, 26, 44, 0.45);
+  --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #08101d;
+    --bg2: #12203a;
+    --ink: #e8eef8;
+    --muted: #93a4c0;
+    --line: #28395c;
+    --card: #101c33;
+    --panel: #0d1729;
+    --doc: #14213a;
+    --dot: #1b2a47;
+    --teal: #3fcbc3;
+    --saffron: #f0b44c;
+    --blue: #86a9ff;
+    --shade: rgba(2, 6, 14, 0.62);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #08101d;
+  --bg2: #12203a;
+  --ink: #e8eef8;
+  --muted: #93a4c0;
+  --line: #28395c;
+  --card: #101c33;
+  --panel: #0d1729;
+  --doc: #14213a;
+  --dot: #1b2a47;
+  --teal: #3fcbc3;
+  --saffron: #f0b44c;
+  --blue: #86a9ff;
+  --shade: rgba(2, 6, 14, 0.62);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 var(--font-body);
+  position: relative;
+}
+button, input { font: inherit; color: inherit; }
+a { color: var(--teal); }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* stage */
+.stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background:
+    radial-gradient(ellipse at 50% 42%, var(--bg2) 0%, var(--bg) 68%);
+}
+.stage.drag { cursor: grabbing; }
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.2px);
+  background-size: 30px 30px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 75%);
+  pointer-events: none;
+}
+.world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 210px;
+  height: 280px;
+  margin: -140px 0 0 -105px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  cursor: pointer;
+  will-change: transform;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.card:hover, .card:focus-visible {
+  border-color: var(--gc);
+  box-shadow: 0 0 30px -8px var(--gc);
+}
+.card .top { display: flex; justify-content: space-between; align-items: center; font: 500 11px/1 var(--font-mono); color: var(--muted); }
+.card .grp { color: var(--gc); display: inline-flex; gap: 6px; align-items: center; letter-spacing: 0.04em; }
+.card .grp::before { content: ""; width: 7px; height: 7px; background: var(--gc); display: inline-block; }
+.card h3 { margin: 10px 0 0; font: 600 21px/1.12 var(--font-display); text-wrap: balance; letter-spacing: -0.01em; }
+.card p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.card .foot { margin-top: auto; display: flex; justify-content: space-between; font: 500 11px/1 var(--font-mono); color: var(--gc); }
+.g-kit { --gc: var(--teal); }
+.g-media { --gc: var(--blue); }
+.g-profile { --gc: var(--saffron); }
+.g-home { --gc: var(--ink); }
+
+/* hud */
+.hud { position: absolute; z-index: 2; pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.brand {
+  top: 16px;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  max-width: 60%;
+}
+.brand .kicker { font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.brand h1 { margin: 4px 0 0; font: 700 clamp(22px, 3.4vw, 34px)/1.05 var(--font-display); letter-spacing: -0.02em; }
+.brand .sub { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.prog {
+  top: 16px;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font: 500 12px/1.3 var(--font-mono);
+  cursor: pointer;
+  text-align: right;
+  color: var(--ink);
+}
+.prog b { color: var(--teal); font-size: 15px; }
+.prog .bar { margin-top: 6px; height: 4px; background: var(--line); }
+.prog .bar i { display: block; height: 100%; background: var(--teal); width: 0; transition: width 0.3s; }
+.modes {
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.modes button {
+  border: 0;
+  background: transparent;
+  padding: 10px 16px;
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: var(--muted);
+  border-right: 1px solid var(--line);
+}
+.modes button:last-child { border-right: 0; }
+.modes button:hover { color: var(--ink); }
+.modes button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.hint {
+  bottom: 22px;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  font: 400 11.5px/1.5 var(--font-mono);
+  color: var(--muted);
+  text-align: right;
+  max-width: 220px;
+}
+.dock {
+  position: absolute;
+  z-index: 3;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  bottom: 18px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 14px 8px 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--ink);
+  max-width: 270px;
+}
+.dock:hover { border-color: var(--blue); }
+.dock .t { display: flex; flex-direction: column; line-height: 1.25; }
+.dock b { font: 600 13px/1.25 var(--font-display); }
+.dock small { color: var(--muted); font-size: 11.5px; }
+.player { width: 100%; max-width: 760px; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; display: block; }
+.poster {
+  position: relative;
+  width: 88px;
+  aspect-ratio: 16 / 9;
+  flex: none;
+  background: linear-gradient(135deg, var(--ink), var(--blue));
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.play {
+  width: 0;
+  height: 0;
+  border-left: 14px solid #fff;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  margin-left: 4px;
+}
+.poster.big { width: 100%; max-width: 420px; }
+.poster.big .play { border-left-width: 26px; border-top-width: 16px; border-bottom-width: 16px; }
+.poster .vlab { position: absolute; left: 10px; bottom: 8px; color: #fff; font: 500 11px/1 var(--font-mono); letter-spacing: 0.04em; }
+
+/* drawer */
+.scrim { position: absolute; inset: 0; z-index: 5; background: var(--shade); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.panel {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(720px, 100%);
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(104%);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.panel.open { transform: none; }
+.phead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px max(20px, env(safe-area-inset-right, 0px)) 14px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.phead .ttl { flex: 1; min-width: 0; }
+.phead .k { font: 500 11px/1 var(--font-mono); letter-spacing: 0.06em; color: var(--gc); text-transform: uppercase; }
+.phead h2 { margin: 8px 0 0; font: 700 clamp(22px, 3.4vw, 30px)/1.1 var(--font-display); letter-spacing: -0.015em; }
+.phead h2:focus, .phead h2:focus-visible { outline: none; }
+.pbtn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  line-height: 1;
+}
+.pbtn:hover { border-color: var(--ink); }
+.pbody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px max(20px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) 22px;
+  overscroll-behavior: contain;
+}
+.pbody > * { max-width: 64ch; }
+.pbody > .wide { max-width: none; }
+.pbody p { margin: 10px 0; }
+.pbody h4 { font: 500 11px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 26px 0 8px; }
+.pbody ul, .pbody ol { padding-left: 20px; margin: 6px 0; }
+.pbody li { margin: 4px 0; }
+.lead { font-size: 16.5px; line-height: 1.55; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chips span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; font-size: 12.5px; }
+.badge { display: inline-block; font: 500 11px/1 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--saffron); border: 1px solid var(--saffron); padding: 5px 8px; border-radius: 4px; margin-top: 14px; }
+.doc { background: var(--doc); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; white-space: pre-wrap; font-size: 14px; line-height: 1.6; }
+.copy, .btn {
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn.alt, .copy.alt { background: transparent; color: var(--ink); border-color: var(--line); }
+.copy:hover, .btn:hover { opacity: 0.88; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 11px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tbl { overflow-x: auto; }
+.tabs { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; width: max-content; max-width: 100%; margin: 12px 0; }
+.tabs button { border: 0; background: transparent; padding: 9px 14px; cursor: pointer; font: 500 12px/1 var(--font-mono); letter-spacing: 0.04em; color: var(--muted); }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.lvl { display: inline-flex; gap: 3px; vertical-align: middle; }
+.lvl i { width: 16px; height: 5px; background: var(--line); display: block; }
+.lvl i.on { background: var(--teal); }
+.skrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.skgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 28px; }
+.tl { border-left: 2px solid var(--line); margin: 10px 0 10px 6px; padding-left: 18px; }
+.tl .it { position: relative; margin-bottom: 22px; }
+.tl .it::before { content: ""; position: absolute; left: -25px; top: 6px; width: 8px; height: 8px; background: var(--saffron); }
+.tl .when { font: 500 11.5px/1 var(--font-mono); color: var(--muted); letter-spacing: 0.04em; }
+.tl h5 { margin: 6px 0 2px; font: 600 16px/1.25 var(--font-display); }
+.tl p { margin: 4px 0; font-size: 14px; }
+.proj { border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin: 12px 0; background: var(--card); }
+.proj h5 { margin: 0 0 4px; font: 600 16px/1.25 var(--font-display); }
+.proj p { margin: 6px 0; font-size: 14px; }
+.vid input[type="url"] { flex: 1 1 220px; min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.check input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--teal); flex: none; }
+.check b { display: block; font-weight: 600; }
+.check small { color: var(--muted); font-size: 13px; }
+.cv { display: grid; grid-template-columns: 1fr; gap: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--card); overflow: hidden; }
+.cv header { padding: 18px 20px; background: var(--ink); color: var(--bg); }
+.cv header h5 { margin: 0; font: 700 24px/1.1 var(--font-display); }
+.cv header p { margin: 4px 0 0; font-size: 13px; opacity: 0.85; }
+.cv .cols { display: grid; grid-template-columns: 1fr; }
+.cv .cols > div { padding: 16px 20px; min-width: 0; }
+@media (min-width: 640px) {
+  .cv .cols { grid-template-columns: 200px 1fr; }
+  .cv .cols > div:first-child { border-right: 1px solid var(--line); background: var(--doc); }
+}
+.cv h6 { margin: 14px 0 6px; font: 500 11px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); }
+.cv h6:first-child { margin-top: 0; }
+.cv p, .cv li { font-size: 13px; line-height: 1.5; margin: 3px 0; }
+.cv ul { padding-left: 16px; margin: 4px 0; }
+.note { color: var(--muted); font-size: 13px; }
+
+@media (max-width: 720px) {
+  .hint { display: none; }
+  .modes { width: calc(100% - 32px); }
+  .modes button { flex: 1; padding: 10px 4px; }
+  .dock { bottom: 70px; max-width: 220px; }
+  .poster { width: 72px; }
+  .brand { max-width: 56%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel, .scrim, .prog .bar i { transition: none; }
+}
+</style>
+
+<style>:root{color-scheme:light}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="3D hyperdoc. Drag to rotate, scroll to zoom, select a card to open it.">
+  <div class="world" id="world"></div>
+</div>
+
+<div class="hud brand">
+  <div class="kicker">Hyperdoc · PFE Full Stack &amp; AI · Dec 2026</div>
+  <h1>Fatima Zahra Azzabi</h1>
+  <p class="sub">Engineering student, ENSET Mohammedia</p>
+</div>
+<button class="hud prog" id="prog" type="button" aria-label="Open the requirements checklist">
+  <span><b id="progN">3</b> / <span id="progT">9</span> requirements</span>
+  <div class="bar"><i id="progBar"></i></div>
+</button>
+<div class="hud modes" role="group" aria-label="Layout">
+  <button type="button" data-mode="globe" aria-pressed="true">Globe</button>
+  <button type="button" data-mode="spiral" aria-pressed="false">Spiral</button>
+  <button type="button" data-mode="ring" aria-pressed="false">Ring</button>
+  <button type="button" data-mode="wall" aria-pressed="false">Wall</button>
+</div>
+<div class="hud hint">Drag to rotate<br>Scroll or pinch to zoom<br>Select a card to open it</div>
+
+<a class="dock" id="dock" href="#home">
+  <span class="poster"><span class="play"></span></span>
+  <span class="t"><b>One-minute video</b><small>Describes this hyperdoc</small></span>
+</a>
+
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" aria-hidden="true" inert>
+  <div class="phead">
+    <div class="ttl"><div class="k" id="pk"></div><h2 id="pt" tabindex="-1"></h2></div>
+    <button class="pbtn" id="pprev" type="button" aria-label="Previous card">&#8592;</button>
+    <button class="pbtn" id="pnext" type="button" aria-label="Next card">&#8594;</button>
+    <button class="pbtn" id="pclose" type="button" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="pbody" id="pbody"></div>
+</aside>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- profile data (taken from the CV) ---------- */
+  var P = {
+    name: "Fatima Zahra AZZABI",
+    email: "fatimazahraazzabi24@gmail.com",
+    phone: "+212 6 46 71 89 85",
+    city: "Casablanca, Morocco",
+    github: "https://github.com/FatimaZahraAzzabi",
+    linkedin: "https://www.linkedin.com/in/fatima-zahra-azzabi-77760b299",
+    portfolio: "https://portfolio-fatima-zahra-azzabi-o6f4z45gj.vercel.app/",
+    teacher: "a.chalfaouat@enset-media.ac.ma"
+  };
+
+  var GROUPS = {
+    home: { cls: "g-home", label: "Start" },
+    kit: { cls: "g-kit", label: "Application kit" },
+    media: { cls: "g-media", label: "Media" },
+    profile: { cls: "g-profile", label: "Profile" }
+  };
+
+  var SKILLS = {
+    "Full-stack": ["React", "Angular", "JavaScript", "HTML", "CSS", "Tailwind CSS", "Node.js", "Express.js"],
+    "Back-end and APIs": ["Java", "Spring Boot", "Python (Flask, Django, FastAPI)", "Laravel", "REST APIs", "Microservices"],
+    "Salesforce": ["Apex", "SOQL", "SOSL", "2 Trailhead badges", "Custom objects", "Process automation"],
+    "Artificial intelligence": ["LLM", "RAG", "FAISS", "YOLOv8", "OCR", "Computer vision"],
+    "Databases": ["PostgreSQL", "MySQL", "MongoDB", "SQLite"],
+    "Tools and cloud": ["Git", "GitHub", "Docker", "Docker Compose", "Linux", "AWS", "CI/CD basics"],
+    "Testing and quality": ["JUnit", "Postman", "API testing", "Good development practices"]
+  };
+
+  var CHECKS = [
+    { id: "announcement", t: "Job announcement", d: "A PFE internship posting that the application targets.", on: true },
+    { id: "resume", t: "Resume, ATS and human versions", d: "One plain version for applicant tracking systems and one designed version for people.", on: true },
+    { id: "cover", t: "Customised cover letter", d: "Written for the same announcement.", on: true },
+    { id: "linkedin", t: "LinkedIn profile following the checklist", d: "Headline, About, Featured, skills and recommendations.", on: false },
+    { id: "portfolio", t: "Digital portfolio", d: "Checked against the Portfolio card, with the hyperdoc link added.", on: false },
+    { id: "v1", t: "Video 1: one-minute video describing the hyperdoc", d: "Embedded in this hyperdoc, on the Home card.", on: true },
+    { id: "v2", t: "Video 2: video resume (1 minute max)", d: "Embedded in this hyperdoc. Follows the 7 points: greeting, introduction, position, experience, 3 hard skills, 3 soft skills, strong closing.", on: true },
+    { id: "v3", t: "Video 3: pitching video (1.5 to 3 minutes)", d: "Embedded in this hyperdoc. Problem, solution, benefit, proof, risks and a clear ask.", on: true },
+    { id: "send", t: "Link sent to the teacher's inbox", d: "Share the hyperdoc, then send the email from the last card.", on: false }
+  ];
+
+  /* ---------- helpers ---------- */
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function store(k, v) {
+    try {
+      if (v === undefined) { return window.localStorage.getItem(k); }
+      window.localStorage.setItem(k, v);
+    } catch (e) { return null; }
+    return null;
+  }
+  function getChecks() {
+    var saved = {};
+    try { saved = JSON.parse(store("hd-fz-checks") || "{}"); } catch (e) { saved = {}; }
+    var out = {};
+    CHECKS.forEach(function (c) { out[c.id] = (c.id in saved) ? !!saved[c.id] : c.on; });
+    return out;
+  }
+  function setCheck(id, val) {
+    var cur = getChecks();
+    cur[id] = val;
+    store("hd-fz-checks", JSON.stringify(cur));
+    updateProgress();
+  }
+  function updateProgress() {
+    var c = getChecks(), n = 0;
+    CHECKS.forEach(function (x) { if (c[x.id]) { n++; } });
+    document.getElementById("progN").textContent = n;
+    document.getElementById("progT").textContent = CHECKS.length;
+    document.getElementById("progBar").style.width = (100 * n / CHECKS.length) + "%";
+  }
+  function chips(list) { return '<div class="chips">' + list.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>"; }
+  var VSRC = { intro: "videos/Video1_Hyperdoc.mp4", resume: "videos/Video2_Resume.mp4", pitch: "videos/Video3_Pitch.mp4" };
+  var VLEN = { intro: "42 s", resume: "59 s", pitch: "1 min 54" };
+  function vslot(key, label) {
+    return '<div class="vid wide"><video class="player" controls preload="metadata" playsinline src="' + VSRC[key] + '" aria-label="' + esc(label) + '"></video>' +
+      '<p class="note">' + esc(label) + " · " + VLEN[key] + "</p></div>";
+  }
+  function copyBlock(id, text) {
+    return '<div class="doc" id="' + id + '">' + esc(text) + '</div><div class="row"><button class="copy" type="button" data-copy="' + id + '">Copy text</button></div>';
+  }
+
+  /* ---------- card content ---------- */
+  var COVER = "Dear Hiring Team,\n\n" +
+    "I am applying for the final-year project (PFE) internship in Full Stack and AI development at Intelcia. I am in my final year of the Software Engineering and Distributed Information Systems engineering program at ENSET Mohammedia, and I have completed four development internships.\n\n" +
+    "Your announcement asks for full-stack skills, REST APIs, databases, Docker and an interest in AI. I use these tools every day. I build front ends with React and Angular and back ends with Spring Boot, Node.js, Python and Laravel. During my latest internship at SPELEV Elevator & Industry, I developed Java and Spring Boot backend services in a distributed architecture, designed REST APIs, used Docker containers and PostgreSQL, and took part in integrating an AI agent based on RAG with business process automation.\n\n" +
+    "AI is the area I want to grow in. For my academic projects, I built an industrial compliance platform with Python, Flask, RAG, FAISS and Docker, and smart glasses for visually impaired people with Python, YOLOv8, OCR and an ESP32-CAM. I also hold two Salesforce Trailhead badges in Apex, and I built a cloud application with custom objects and process automation.\n\n" +
+    "I work with Git and in Agile teams, and I communicate in Arabic, French and English. You can see my code and projects in my portfolio: " + P.portfolio + "\n\n" +
+    "Thank you for your time. I would be glad to discuss how I can contribute to your team during my PFE.\n\n" +
+    "Sincerely,\n" + P.name + "\n" + P.phone + " | " + P.email + "\nLinkedIn: " + P.linkedin;
+
+  var HEADLINE = "Software Engineering Student at ENSET Mohammedia | Full Stack & AI Developer (React, Spring Boot, Python, RAG) | Seeking a PFE Internship";
+  var ABOUT = "I am a final-year software engineering student at ENSET Mohammedia (Distributed Information Systems) who builds full-stack applications and integrates AI into them.\n\n" +
+    "I have completed four internships. At SPELEV Elevator & Industry, I developed Spring Boot backend services, REST APIs and Docker environments, and helped integrate a RAG-based AI agent. I also work with React, Angular, Python, Laravel and Salesforce (two Trailhead badges in Apex).\n\n" +
+    "My projects include an industrial compliance platform (Flask, RAG, FAISS) and smart glasses for visually impaired people (YOLOv8, OCR, ESP32-CAM).\n\n" +
+    "I am looking for a PFE internship in Full Stack and AI development. Open to opportunities in Morocco. Languages: Arabic, French, English.";
+
+  var EMAIL_BODY = "Dear Prof. Chalfaouat,\n\n" +
+    "I hope you are well. Please find the link to my hyperdoc below:\n\n[PASTE THE HYPERDOC LINK HERE]\n\n" +
+    "Following your remarks, it includes the job announcement, an ATS-friendly and a human resume, a cover letter customised for the announcement, my LinkedIn profile prepared with the checklist, my digital portfolio and the three videos. The introduction video is on the home page.\n\n" +
+    "I remain available for any clarification and I would be grateful for your feedback.\n\n" +
+    "Best regards,\n" + P.name + "\n[Group / class]";
+
+  var CARDS = [
+    { slug: "home", grp: "home", title: "Home", sum: "Start here: the introduction video and how to explore this hyperdoc.",
+      html: function () {
+        return '<p class="lead">Welcome. This hyperdoc is my application kit for a final-year (PFE) internship in Full Stack and AI development. Every card holds one part of it, from the job announcement to the videos.</p>' +
+          '<h4>One-minute video describing the hyperdoc</h4>' + vslot("intro", "Video 1 · Describing the hyperdoc", "1 min max") +
+          '<h4>How to explore</h4><ul><li>Drag the scene to rotate it. Scroll or pinch to zoom.</li><li>Switch the layout with Globe, Spiral, Ring and Wall.</li><li>Select any card to read it. Use the arrows to move to the next one.</li><li>The three videos are on the Media cards. The Checklist card tracks the teacher\'s requirements.</li></ul>' +
+          '<h4>Quick facts</h4><div class="tbl"><table><tbody>' +
+          "<tr><th>Applying for</th><td>PFE internship, Full Stack and AI developer</td></tr>" +
+          "<tr><th>Studying</th><td>Engineering degree in Software Engineering and Distributed Information Systems, ENSET Mohammedia (2024 to present)</td></tr>" +
+          "<tr><th>Focus</th><td>Full-stack web, Spring Boot back ends, Salesforce, RAG and computer vision</td></tr>" +
+          "<tr><th>Experience</th><td>Four development internships</td></tr>" +
+          '<tr><th>Links</th><td><a href="' + P.portfolio + '" target="_blank" rel="noopener">Portfolio</a> · <a href="' + P.github + '" target="_blank" rel="noopener">GitHub</a> · <a href="' + P.linkedin + '" target="_blank" rel="noopener">LinkedIn</a></td></tr>' +
+          "</tbody></table></div>";
+      } },
+    { slug: "job-announcement", grp: "kit", title: "Job announcement", sum: "The posting this application is customised for.",
+      html: function () {
+        return '<span class="badge">Example wording. Replace with the real announcement</span>' +
+          "<p class=\"note\">This text is written for the exercise from the target in the CV. Paste the official announcement here if your teacher expects the real one, and update the table below.</p>" +
+          "<h4>PFE internship: Full Stack and AI developer</h4>" +
+          "<p><b>Intelcia</b>, Morocco.<br>Final-year project (PFE) internship in software development.</p>" +
+          "<h4>About the role</h4><p>Join a development team to build web applications and integrate AI features such as LLM-based assistants. You work with experienced engineers in an Agile team.</p>" +
+          "<h4>Responsibilities</h4><ul><li>Develop front-end and back-end features with React or Angular and Spring Boot, Node.js or Python</li><li>Design and consume REST APIs</li><li>Contribute to the integration of AI components (RAG, LLM)</li><li>Containerise services with Docker</li><li>Write tests and use Git in a team workflow</li></ul>" +
+          "<h4>Requirements</h4><ul><li>Final-year student in software engineering or computer science</li><li>React or Angular, and Java, Python or Node.js</li><li>SQL and NoSQL databases</li><li>Git, Docker and Agile methods</li><li>Interest in artificial intelligence</li><li>French and English</li></ul>" +
+          "<h4>Nice to have</h4><ul><li>Salesforce or cloud experience</li><li>Computer vision or RAG projects</li></ul>" +
+          '<h4>How my profile matches</h4><div class="tbl wide"><table><thead><tr><th>They ask for</th><th>My evidence</th></tr></thead><tbody>' +
+          "<tr><td>React or Angular</td><td>Both listed in my skills, React used in the school management platform</td></tr>" +
+          "<tr><td>Spring Boot, Python, Node.js</td><td>Spring Boot at SPELEV, microservices and maintenance projects; Flask, Django, FastAPI; Node.js and Express.js</td></tr>" +
+          "<tr><td>REST APIs</td><td>Designed and integrated REST APIs during the SPELEV internship</td></tr>" +
+          "<tr><td>SQL and NoSQL</td><td>PostgreSQL, MySQL, SQLite and MongoDB</td></tr>" +
+          "<tr><td>Docker, Git, Agile</td><td>Docker and Docker Compose, Git and GitHub, Agile teamwork</td></tr>" +
+          "<tr><td>AI (RAG, LLM)</td><td>RAG agent at SPELEV, compliance platform with RAG and FAISS, Oracle Generative AI course</td></tr>" +
+          "<tr><td>Salesforce (nice to have)</td><td>2 Trailhead badges in Apex, cloud project with custom objects</td></tr>" +
+          "<tr><td>French and English</td><td>Both at professional level</td></tr>" +
+          "</tbody></table></div>";
+      } },
+    { slug: "resume", grp: "kit", title: "Resume", sum: "Two versions: ATS-friendly text and a designed one for people.",
+      html: function () {
+        var ats = P.name.toUpperCase() + "\n" + P.city + " | " + P.phone + " | " + P.email + "\nlinkedin.com/in/fatima-zahra-azzabi-77760b299 | github.com/FatimaZahraAzzabi | portfolio-fatima-zahra-azzabi-o6f4z45gj.vercel.app\n\n" +
+          "PROFESSIONAL SUMMARY\nFinal-year software engineering student at ENSET Mohammedia (Distributed Information Systems) seeking a PFE internship in Full Stack and AI development. Four development internships. Experience with React, Angular, Spring Boot, Python, Node.js, REST APIs, SQL, Salesforce (2 Trailhead badges in Apex) and AI integration (RAG, computer vision). Uses Git and works in Agile teams.\n\n" +
+          "TECHNICAL SKILLS\nFull-stack: React, Angular, JavaScript, HTML, CSS, Tailwind CSS, Node.js, Express.js\nBack-end and APIs: Java, Spring Boot, Python (Flask, Django, FastAPI), Laravel, REST APIs, microservices\nSalesforce: Apex, SOQL, SOSL, custom objects, process automation\nArtificial intelligence: LLM, RAG, FAISS, YOLOv8, OCR, computer vision\nDatabases: PostgreSQL, MySQL, MongoDB, SQLite\nTools and cloud: Git, GitHub, Docker, Docker Compose, Linux, AWS, CI/CD basics\nTesting: JUnit, Postman, API testing\n\n" +
+          "PROFESSIONAL EXPERIENCE\nMobile and Backend Development Intern, SPELEV Elevator & Industry, Mohammedia | July 2026 to September 2026\n- Developed backend services with Java and Spring Boot in a distributed application architecture\n- Designed and integrated REST APIs between application components\n- Configured and used Docker containers for the application environment and related services\n- Managed data with PostgreSQL and used Git for collaborative work\n- Took part in integrating an AI agent based on RAG and in automating business processes\n\n" +
+          "Web Development Intern, Almisbah Informatique, Casablanca | July 2025 to August 2025\n- Developed a restaurant management platform with Laravel, MongoDB and Tailwind CSS\n- Implemented backend features and integrated user interfaces\n\n" +
+          "Full Stack Development Intern, BUMS Casablanca | March 2024 to May 2024\n- Developed the front end and back end of the Radio Campus platform with Laravel, MySQL and Bootstrap\n\n" +
+          "Web Development Intern, BLUE FINGERS, Casablanca | June 2023 to July 2023\n- Developed an e-commerce website with Django, HTML, CSS and JavaScript\n\n" +
+          "ACADEMIC PROJECTS\n- Salesforce cloud application: custom objects, process automation, AI integration\n- Industrial smart compliance platform: Python, Flask, RAG, FAISS, Docker\n- School management platform: React, Node.js, Express.js, Tailwind CSS\n- Online donation platform: Django, Tailwind CSS\n- Smart glasses for visually impaired people: Python, YOLOv8, OCR, ESP32-CAM, IoT\n- Maintenance management application: Spring Boot, Flutter, PostgreSQL, Docker, REST API\n- Banking application in microservices architecture: Java, Spring Boot, Eureka, API Gateway, OpenFeign, H2\n\n" +
+          "EDUCATION\nEngineering degree in Software Engineering and Distributed Information Systems, ENSET Mohammedia | 2024 to present\nDUT in Computer Engineering, EST Casablanca | 2022 to 2024\n\n" +
+          "CERTIFICATIONS\nOracle Generative AI | AWS Academy Cloud Foundations | AWS Builder Labs | Cisco Python Essentials | Cisco Introduction to Cybersecurity | Fortinet FortiGate 7.4 | Red Hat RH124 and RH134 | Salesforce Trailhead: Apex Quick Start, Apex Basics and Database\n\n" +
+          "LANGUAGES\nArabic (native), French (professional), English (professional)";
+        return '<div class="tabs" role="tablist"><button role="tab" type="button" data-tab="ats" aria-selected="true">ATS version</button><button role="tab" type="button" data-tab="human" aria-selected="false">Human version</button></div>' +
+          '<div data-pane="ats" class="wide"><p class="note">One column, standard headings, no icons or tables, and the keywords of the announcement. Paste it into Word or Google Docs and export to PDF.</p>' + copyBlock("cv-ats", ats) + "</div>" +
+          '<div data-pane="human" class="wide" hidden><div class="cv"><header><h5>' + esc(P.name) + "</h5><p>PFE internship candidate, Full Stack and AI · " + esc(P.city) + "</p></header><div class=\"cols\"><div>" +
+          "<h6>Contact</h6><p>" + esc(P.email) + "</p><p>" + esc(P.phone) + "</p><p>github.com/FatimaZahraAzzabi</p><p>linkedin.com/in/fatima-zahra-azzabi-77760b299</p>" +
+          "<h6>Skills</h6><p>React, Angular, Node.js</p><p>Java, Spring Boot, Python</p><p>RAG, FAISS, YOLOv8</p><p>Salesforce Apex</p><p>PostgreSQL, MongoDB</p><p>Git, Docker, AWS</p>" +
+          "<h6>Languages</h6><p>Arabic (native)</p><p>French, English (professional)</p>" +
+          "<h6>Education</h6><p><b>Engineering degree</b>, ENSET Mohammedia, 2024 to present</p><p><b>DUT Computer Engineering</b>, EST Casablanca, 2022 to 2024</p></div><div>" +
+          "<h6>Profile</h6><p>Final-year software engineering student with four development internships, building full-stack applications and integrating AI (RAG, computer vision). Two Salesforce Trailhead badges in Apex.</p>" +
+          "<h6>Experience</h6><p><b>Mobile and Backend Developer Intern</b>, SPELEV Elevator & Industry · Jul to Sep 2026</p><ul><li>Spring Boot backend services and REST APIs in a distributed architecture</li><li>Docker, PostgreSQL and Git</li><li>Integration of a RAG-based AI agent and process automation</li></ul>" +
+          "<p><b>Web Developer Intern</b>, Almisbah Informatique · Jul to Aug 2025</p><ul><li>Restaurant management platform (Laravel, MongoDB, Tailwind CSS)</li></ul>" +
+          "<p><b>Full Stack Developer Intern</b>, BUMS Casablanca · Mar to May 2024</p><ul><li>Radio Campus platform (Laravel, MySQL, Bootstrap)</li></ul>" +
+          "<p><b>Web Developer Intern</b>, BLUE FINGERS · Jun to Jul 2023</p><ul><li>E-commerce website (Django)</li></ul>" +
+          "<h6>Projects</h6><p><b>Industrial compliance platform</b> · Flask, RAG, FAISS, Docker</p><p><b>Smart glasses for visually impaired people</b> · YOLOv8, OCR, ESP32-CAM</p><p><b>Microservices banking app</b> · Spring Boot, Eureka, API Gateway</p>" +
+          "</div></div></div></div>";
+      } },
+    { slug: "cover-letter", grp: "kit", title: "Cover letter", sum: "Written for the PFE announcement, using only facts from my CV.",
+      html: function () {
+        return '<p class="note">Addressed to Intelcia, as in the CV. If you apply with a real announcement, change two or three details to match it.</p>' + '<div class="wide">' + copyBlock("cover-text", COVER) + "</div>";
+      } },
+    { slug: "linkedin", grp: "kit", title: "LinkedIn", sum: "Headline, About text and the profile checklist.",
+      html: function () {
+        return '<div class="row"><a class="btn" href="' + P.linkedin + '" target="_blank" rel="noopener">Open my profile</a></div>' +
+          "<h4>Headline</h4>" + '<div class="wide">' + copyBlock("li-head", HEADLINE) + "</div>" +
+          "<h4>About</h4>" + '<div class="wide">' + copyBlock("li-about", ABOUT) + "</div>" +
+          "<h4>Profile checklist</h4><ul>" +
+          "<li>Professional photo and a banner related to software</li>" +
+          "<li>Custom profile URL, shortened if possible (your current one ends with random characters)</li>" +
+          "<li>Featured section: portfolio, GitHub, this hyperdoc and the introduction video</li>" +
+          "<li>Experience: the four internships, each with technologies and one result</li>" +
+          "<li>Projects and certifications: Oracle Generative AI, AWS Academy, Cisco, Red Hat, Salesforce Trailhead</li>" +
+          "<li>At least 15 skills, with React, Spring Boot and Python pinned</li>" +
+          "<li>Two recommendations from teachers or internship supervisors</li>" +
+          "<li>Open to Work set for internships, visible to recruiters only</li>" +
+          "<li>Follow Intelcia and join two or three tech groups</li>" +
+          "<li>Languages: Arabic, French, English</li></ul>";
+      } },
+    { slug: "portfolio", grp: "kit", title: "Portfolio", sum: "Live site, with a checklist to review before sending it.",
+      html: function () {
+        return '<div class="row"><a class="btn" href="' + P.portfolio + '" target="_blank" rel="noopener">Open the portfolio</a><a class="btn alt" href="' + P.github + '" target="_blank" rel="noopener">Open GitHub</a></div>' +
+          '<p class="note">I could not open the portfolio from here, so this list is a review checklist, not a list of problems found.</p>' +
+          "<h4>Content to show</h4><ul>" +
+          "<li>A short pitch: final-year engineering student, Full Stack and AI developer</li>" +
+          "<li>The four internships with technologies and one result each</li>" +
+          "<li>The seven academic projects, each with screenshot, tools, your role, result and links</li>" +
+          "<li>Certifications and languages</li>" +
+          "<li>Resume download, GitHub, LinkedIn and email</li></ul>" +
+          "<h4>Check before sending</h4><ul>" +
+          "<li>No placeholder text or empty links</li>" +
+          "<li>No typos, and dates that match the resume</li>" +
+          "<li>The site works on a phone and on a computer</li>" +
+          "<li>Each GitHub repository has a README with setup steps and screenshots</li></ul>" +
+          "<h4>Add for this assignment</h4><ul><li>The introduction video on the home page</li><li>Links to this hyperdoc and to the LinkedIn profile</li></ul>";
+      } },
+    { slug: "video-intro", grp: "media", title: "Video 1: Hyperdoc", sum: "One-minute video describing the hyperdoc. Embed it on the home page.",
+      html: function () {
+        return vslot("intro", "Video 1 · Describing the hyperdoc", "1 min max") +
+          '<p class="note">Required by the teacher: a one-minute video that describes the hyperdoc, embedded on the front page.</p>' +
+          "<h4>Script (about 60 seconds)</h4><div class=\"wide\"><div class=\"doc\">" + esc(
+            "Hello, I am Fatima Zahra Azzabi, a final-year software engineering student at ENSET Mohammedia.\n\n" +
+            "This hyperdoc is my application kit for a final-year internship in Full Stack and AI development. You can turn the scene and choose any card. You will find the job announcement, my resume in two versions, a cover letter written for that announcement, my LinkedIn profile, my digital portfolio and two more videos: a video resume and a pitch.\n\n" +
+            "Each document uses the keywords of the announcement, so my profile matches what the employer asks for. Thank you for watching.") + "</div></div>" +
+          "<h4>Recording tips</h4><ul><li>Look at the camera, speak slowly and keep the phone horizontal</li><li>Light in front of you, quiet room</li><li>Add subtitles</li></ul>";
+      } },
+    { slug: "video-resume", grp: "media", title: "Video 2: Resume", sum: "Video resume in one minute max, following the teacher's 7 points.",
+      html: function () {
+        return vslot("resume", "Video 2 · Video resume", "1 min max") +
+          "<h4>The teacher's 7 points</h4><table class=\"wide\"><thead><tr><th>#</th><th>Point to add</th><th>In my script</th></tr></thead><tbody>" +
+          "<tr><td>1</td><td>Smile and salute your audience</td><td>Hello everyone, with a smile</td></tr>" +
+          "<tr><td>2</td><td>Introduce yourself very briefly</td><td>Name, final-year student, ENSET Mohammedia</td></tr>" +
+          "<tr><td>3</td><td>What position are you looking for?</td><td>Final-year internship, Full Stack and AI developer</td></tr>" +
+          "<tr><td>4</td><td>Brief example of past experience</td><td>SPELEV: Spring Boot, REST APIs, RAG agent</td></tr>" +
+          "<tr><td>5</td><td>Top 3 unique hard skills</td><td>Full stack, AI integration, Salesforce Apex</td></tr>" +
+          "<tr><td>6</td><td>Top 3 unique soft skills</td><td>Adaptability, teamwork, continuous learning</td></tr>" +
+          "<tr><td>7</td><td>Close with a strong statement</td><td>I turn ideas into working software</td></tr></tbody></table>" +
+          "<h4>Script (about 135 words, 55 to 60 seconds)</h4><div class=\"wide\"><div class=\"doc\">" + esc(
+            "Hello everyone, and thank you for watching. [smile]\n\n" +
+            "I am Fatima Zahra Azzabi, a final-year software engineering student at ENSET Mohammedia. I am looking for a final-year internship as a Full Stack and AI developer.\n\n" +
+            "In my latest internship at SPELEV, I built Spring Boot services and REST APIs, and helped integrate an AI agent based on RAG.\n\n" +
+            "My three strongest hard skills: full-stack development with React, Angular and Spring Boot; AI integration with RAG, FAISS and computer vision; and Salesforce Apex, with two Trailhead badges.\n\n" +
+            "My three soft skills: I adapt fast, with four internships on four different stacks. I work well in Agile teams. And I keep learning, with certifications from Oracle, AWS and Cisco.\n\n" +
+            "I turn ideas into working software, and I am ready to do it for your team. Thank you.") + "</div></div>" +
+          '<p class="note">The soft skills come from the facts in your CV. Change them if other qualities describe you better. Time yourself: the video must stay within one minute.</p>';
+      } },
+    { slug: "video-pitch", grp: "media", title: "Video 3: Pitch", sum: "Pitching video of 1.5 to 3 minutes: problem, solution, benefit, proof, ask.",
+      html: function () {
+        return vslot("pitch", "Video 3 · Pitching", "1.5 to 3 min") +
+          "<p class=\"lead\">A pitch is a short, persuasive presentation of an idea, a product, a project or yourself, to get someone to act. It is clear, brief and focused on the listener's benefit.</p>" +
+          "<h4>Formula: Problem, Solution, Benefit, Proof, Ask</h4><div class=\"tbl wide\"><table><thead><tr><th>Step</th><th>What to say</th><th>Time</th></tr></thead><tbody>" +
+          "<tr><td>Problem</td><td>Start with the problem, not the tech, with a number</td><td>20 s</td></tr>" +
+          "<tr><td>Solution</td><td>The solution in one sentence</td><td>20 s</td></tr>" +
+          "<tr><td>Benefit</td><td>Impact in business terms: time saved, cost reduced, risk lowered, revenue gained, inclusive</td><td>25 s</td></tr>" +
+          "<tr><td>Proof</td><td>Demo, prototype, benchmark or past results</td><td>45 s</td></tr>" +
+          "<tr><td>Risks</td><td>Address risks up front: cost, timeline, mitigation</td><td>20 s</td></tr>" +
+          "<tr><td>Ask</td><td>End with a clear ask</td><td>15 s</td></tr></tbody></table></div>" +
+          "<h4>Script (about 2 minutes 25)</h4><div class=\"wide\"><div class=\"doc\">" + esc(
+            "PROBLEM\nIn industry, checking that products and processes follow the rules means searching through many documents. It takes [X hours] each time, and a missed rule can cost [cost or risk]. [Replace with the real problem and numbers from your project.]\n\n" +
+            "SOLUTION\nI built an industrial smart compliance platform. It uses RAG with FAISS to find the right passages in the company's documents and answer in plain language. It is built with Python and Flask and runs in Docker.\n\n" +
+            "BENEFIT\nIt saves time: people get an answer in seconds instead of [X hours]. It lowers risk, because answers come from the company's own documents instead of guesses. It reduces cost. And it is inclusive, because anyone can ask a question without knowing how the documents are organised.\n\n" +
+            "PROOF\nLet me show you. [Demo: ask one question and show the answer.] I also tested it on [number] documents. [Replace with your real test or result.]\n\n" +
+            "RISKS\nThe main risks are wrong answers, data privacy and time. I reduce them by checking answers against the source documents, by running everything in Docker inside the company's environment, and by starting with one pilot.\n\n" +
+            "ASK\nI would like to bring this approach to your team during my final-year internship, starting with a [2-week] pilot on one use case. Thank you.") + "</div></div>" +
+          '<p class="note">The script uses the industrial compliance platform from your CV. Adapt every sentence to what the project really does, and fill each [bracket] with a real number. You may also pitch another project, or yourself. Keep the video between 1.5 and 3 minutes.</p>' +
+          '<p>Code: <a href="' + P.github + '" target="_blank" rel="noopener">github.com/FatimaZahraAzzabi</a></p>';
+      } },
+    { slug: "skills", grp: "profile", title: "Skills", sum: "Full stack, back end, Salesforce, AI, databases and tools.",
+      html: function () {
+        var out = '<div class="skgrid wide">';
+        Object.keys(SKILLS).forEach(function (g) { out += "<div><h4>" + esc(g) + "</h4>" + chips(SKILLS[g]) + "</div>"; });
+        return out + "</div>";
+      } },
+    { slug: "projects", grp: "profile", title: "Projects", sum: "Seven academic projects across full stack, AI, IoT and microservices.",
+      html: function () {
+        function pr(t, d, tech) { return '<div class="proj"><h5>' + t + "</h5><p>" + d + "</p>" + chips(tech) + "</div>"; }
+        return '<p class="note">Add a screenshot and a GitHub link for each project in your portfolio.</p>' +
+          pr("Industrial smart compliance platform", "A platform that applies retrieval-augmented generation to industrial compliance.", ["Python", "Flask", "RAG", "FAISS", "Docker"]) +
+          pr("Smart glasses for visually impaired people", "Glasses that detect objects and read text, built with a camera module and IoT hardware.", ["Python", "YOLOv8", "OCR", "ESP32-CAM", "IoT"]) +
+          pr("Salesforce cloud application", "A cloud application with custom objects, process automation and AI integration.", ["Salesforce", "Apex", "Automation", "AI"]) +
+          pr("Banking application in microservices", "A banking application split into services with discovery and a gateway.", ["Java", "Spring Boot", "Eureka", "API Gateway", "OpenFeign", "H2"]) +
+          pr("Maintenance management application", "A mobile and back-end application for managing maintenance.", ["Spring Boot", "Flutter", "PostgreSQL", "Docker", "REST API"]) +
+          pr("School management platform", "A full-stack platform for managing a school.", ["React", "Node.js", "Express.js", "Tailwind CSS"]) +
+          pr("Online donation platform", "A full-stack platform for online donations.", ["Django", "Tailwind CSS"]);
+      } },
+    { slug: "experience", grp: "profile", title: "Experience", sum: "Four development internships, from Django to Spring Boot and RAG.",
+      html: function () {
+        return '<div class="tl">' +
+          '<div class="it"><div class="when">JUL 2026 to SEP 2026 · INTERNSHIP</div><h5>Mobile and Backend Development Intern</h5><p>SPELEV Elevator &amp; Industry, Mohammedia.</p><ul><li>Backend services with Java and Spring Boot in a distributed architecture</li><li>REST API design and integration</li><li>Docker containers, PostgreSQL and Git</li><li>Integration of a RAG-based AI agent and business process automation</li></ul></div>' +
+          '<div class="it"><div class="when">JUL 2025 to AUG 2025 · INTERNSHIP</div><h5>Web Development Intern</h5><p>Almisbah Informatique, Casablanca.</p><ul><li>Restaurant management platform with Laravel, MongoDB and Tailwind CSS</li><li>Backend features and user interface integration</li></ul></div>' +
+          '<div class="it"><div class="when">MAR 2024 to MAY 2024 · INTERNSHIP</div><h5>Full Stack Development Intern</h5><p>BUMS Casablanca.</p><ul><li>Front end and back end of the Radio Campus platform with Laravel, MySQL and Bootstrap</li></ul></div>' +
+          '<div class="it"><div class="when">JUN 2023 to JUL 2023 · INTERNSHIP</div><h5>Web Development Intern</h5><p>BLUE FINGERS, Casablanca.</p><ul><li>E-commerce website with Django, HTML, CSS and JavaScript</li></ul></div></div>';
+      } },
+    { slug: "education", grp: "profile", title: "Education", sum: "Engineering degree in progress at ENSET Mohammedia, after a DUT.",
+      html: function () {
+        return '<div class="tl">' +
+          '<div class="it"><div class="when">2024 to PRESENT · FINAL YEAR</div><h5>Engineering degree in Software Engineering and Distributed Information Systems</h5><p>ENSET Mohammedia</p></div>' +
+          '<div class="it"><div class="when">2022 to 2024</div><h5>DUT in Computer Engineering</h5><p>EST Casablanca</p></div></div>' +
+          "<h4>Languages</h4>" + chips(["Arabic (native)", "French (professional)", "English (professional)"]);
+      } },
+    { slug: "certifications", grp: "profile", title: "Certifications", sum: "Oracle, AWS, Cisco, Fortinet, Red Hat and Salesforce Trailhead.",
+      html: function () {
+        return '<div class="skgrid wide">' +
+          "<div><h4>Artificial intelligence</h4>" + chips(["Oracle: Generative AI"]) + "</div>" +
+          "<div><h4>Cloud</h4>" + chips(["AWS Academy: Cloud Foundations", "AWS Builder Labs"]) + "</div>" +
+          "<div><h4>Salesforce</h4>" + chips(["Trailhead: Apex Quick Start", "Trailhead: Apex Basics and Database"]) + "</div>" +
+          "<div><h4>Programming</h4>" + chips(["Cisco: Python Essentials"]) + "</div>" +
+          "<div><h4>Security and networks</h4>" + chips(["Cisco: Introduction to Cybersecurity", "Fortinet: FortiGate 7.4"]) + "</div>" +
+          "<div><h4>Linux</h4>" + chips(["Red Hat: RH124", "Red Hat: RH134"]) + "</div></div>" +
+          '<p class="note">Add the certificate links to your LinkedIn profile under Licenses and certifications.</p>';
+      } },
+    { slug: "checklist", grp: "home", title: "Checklist", sum: "The teacher's requirements, ticked off as they are ready.",
+      html: function () {
+        var c = getChecks();
+        return '<p>These are the items from the teacher\'s message. Tick each one when it is really done. Your ticks stay in this browser.</p><div class="wide" id="checks">' +
+          CHECKS.map(function (x) { return '<label class="check"><input type="checkbox" data-check="' + x.id + '"' + (c[x.id] ? " checked" : "") + '><span><b>' + esc(x.t) + "</b><small>" + esc(x.d) + "</small></span></label>"; }).join("") + "</div>";
+      } },
+    { slug: "send-to-teacher", grp: "home", title: "Send to teacher", sum: "Email text to send with the hyperdoc link.",
+      html: function () {
+        return "<p>When the hyperdoc is published, set its sharing so anyone with the link can view it, then send the email.</p>" +
+          '<h4>To</h4><div class="row"><span class="doc" id="mail-to" style="padding:8px 12px">' + esc(P.teacher) + '</span><button class="copy alt" type="button" data-copy="mail-to">Copy address</button></div>' +
+          '<h4>Subject</h4><div class="row"><span class="doc" id="mail-sub" style="padding:8px 12px">Hyperdoc submission: Fatima Zahra AZZABI</span><button class="copy alt" type="button" data-copy="mail-sub">Copy subject</button></div>' +
+          '<h4>Message</h4><div class="wide">' + copyBlock("mail-body", EMAIL_BODY) + "</div>";
+      } }
+  ];
+  var N = CARDS.length;
+
+  /* ---------- build cards ---------- */
+  var stage = document.getElementById("stage");
+  var world = document.getElementById("world");
+  var els = [];
+  CARDS.forEach(function (c, i) {
+    var g = GROUPS[c.grp];
+    var el = document.createElement("article");
+    el.className = "card " + g.cls;
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", c.title + ". " + c.sum);
+    el.dataset.i = i;
+    el.innerHTML = '<div class="top"><span>' + String(i + 1).padStart(2, "0") + '</span><span class="grp">' + g.label + "</span></div>" +
+      "<h3>" + esc(c.title) + "</h3><p>" + esc(c.sum) + '</p><div class="foot"><span>OPEN</span><span>&rarr;</span></div>';
+    world.appendChild(el);
+    els.push(el);
+  });
+
+  /* ---------- 3D layouts ---------- */
+  var PI = Math.PI, TAU = PI * 2;
+  var LAYOUTS = {
+    globe: function (i) {
+      var e = Math.asin((1 - 2 * (i + 0.5) / N) * 0.9);
+      var a = i * 2.399963;
+      var R = 520;
+      return { x: R * Math.cos(e) * Math.sin(a), y: -R * Math.sin(e), z: R * Math.cos(e) * Math.cos(a), ry: a, rx: e };
+    },
+    spiral: function (i) {
+      var a = i * 0.62, R = 470;
+      return { x: R * Math.sin(a), y: (i - (N - 1) / 2) * 60, z: R * Math.cos(a), ry: a, rx: 0 };
+    },
+    ring: function (i) {
+      var a = i * TAU / N, R = 640;
+      return { x: R * Math.sin(a), y: 0, z: R * Math.cos(a), ry: a, rx: 0 };
+    },
+    wall: function (i) {
+      var c = i % 4, r = Math.floor(i / 4);
+      return { x: (c - 1.5) * 250, y: (r - 1.5) * 320, z: 0, ry: 0, rx: 0 };
+    }
+  };
+  var FIT = { globe: [1250, 1250], spiral: [1200, 1400], ring: [1500, 800], wall: [1120, 1450] };
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var mode = "globe";
+  var cur = [], tgt = [];
+  var W = { rx: -10, ry: 0, goalRx: -10, goalRy: null, vx: 0, vy: 0, zoom: 1, ox: 0, oxGoal: 0 };
+  function rnd(s) { return (Math.random() - 0.5) * s; }
+
+  function setTargets(first) {
+    for (var i = 0; i < N; i++) {
+      var t = LAYOUTS[mode](i);
+      if (cur[i]) { t.ry += TAU * Math.round((cur[i].ry - t.ry) / TAU); }
+      tgt[i] = t;
+      if (first) {
+        cur[i] = reduce ? { x: t.x, y: t.y, z: t.z, ry: t.ry, rx: t.rx } : { x: rnd(3200), y: rnd(2400), z: rnd(2400) - 800, ry: rnd(6), rx: rnd(3) };
+      }
+    }
+  }
+  function setMode(m) {
+    mode = m;
+    setTargets(false);
+    W.goalRx = m === "wall" ? 0 : -10;
+    W.goalRy = m === "wall" ? 360 * Math.round(W.ry / 360) : null;
+    W.vx = 0; W.vy = 0;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"), function (b) { b.setAttribute("aria-pressed", b.dataset.mode === m ? "true" : "false"); });
+  }
+  setTargets(true);
+
+  function fitScale() {
+    var f = FIT[mode];
+    var s = Math.min(stage.clientWidth / f[0], stage.clientHeight / f[1]);
+    return Math.max(0.3, Math.min(1.05, s * 1.12));
+  }
+
+  /* ---------- interaction ---------- */
+  var dragging = false, moved = 0, downEl = null, last = null, ptrs = {}, pinch = 0, hoverCard = false, panelOpen = false;
+  function pcount() { return Object.keys(ptrs).length; }
+  function pdist() { var k = Object.keys(ptrs); if (k.length < 2) { return 0; } var a = ptrs[k[0]], b = ptrs[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
+
+  stage.addEventListener("pointerdown", function (e) {
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (pcount() === 1) {
+      dragging = true; moved = 0; last = { x: e.clientX, y: e.clientY };
+      downEl = e.target.closest ? e.target.closest(".card") : null;
+      W.goalRy = null; W.vx = 0; W.vy = 0;
+      stage.classList.add("drag");
+    } else if (pcount() === 2) { pinch = pdist(); }
+    try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (!ptrs[e.pointerId]) { return; }
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (pcount() >= 2) {
+      var d = pdist();
+      if (pinch > 0 && d > 0) { W.zoom = Math.max(0.45, Math.min(2.2, W.zoom * d / pinch)); }
+      pinch = d; moved = 99;
+      return;
+    }
+    if (!dragging || !last) { return; }
+    var dx = e.clientX - last.x, dy = e.clientY - last.y;
+    moved += Math.abs(dx) + Math.abs(dy);
+    last = { x: e.clientX, y: e.clientY };
+    W.ry += dx * 0.35; W.rx -= dy * 0.3;
+    W.vx = dx * 0.35; W.vy = -dy * 0.3;
+    W.goalRx = null;
+    clampRx();
+  });
+  function endPtr(e) {
+    if (!ptrs[e.pointerId]) { return; }
+    delete ptrs[e.pointerId];
+    if (pcount() === 0) {
+      stage.classList.remove("drag");
+      if (dragging && moved < 6 && downEl) { openIndex(+downEl.dataset.i); }
+      dragging = false; downEl = null; last = null; pinch = 0;
+    } else if (pcount() === 1) { pinch = 0; var k = Object.keys(ptrs)[0]; last = { x: ptrs[k].x, y: ptrs[k].y }; }
+  }
+  stage.addEventListener("pointerup", endPtr);
+  stage.addEventListener("pointercancel", endPtr);
+  stage.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    W.zoom = Math.max(0.45, Math.min(2.2, W.zoom * Math.exp(-e.deltaY * 0.0012)));
+  }, { passive: false });
+  stage.addEventListener("pointerover", function (e) { if (e.target.closest && e.target.closest(".card")) { hoverCard = true; } });
+  stage.addEventListener("pointerout", function (e) { if (e.target.closest && e.target.closest(".card")) { hoverCard = false; } });
+  function clampRx() {
+    var lim = mode === "globe" ? 80 : 40;
+    W.rx = Math.max(-lim, Math.min(lim, W.rx));
+  }
+  els.forEach(function (el) {
+    el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openIndex(+el.dataset.i); } });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"), function (b) {
+    b.addEventListener("click", function () { setMode(b.dataset.mode); });
+  });
+
+  /* ---------- animation loop ---------- */
+  function deg(r) { return r * 180 / PI; }
+  function frame() {
+    var k = reduce ? 1 : 0.075;
+    for (var i = 0; i < N; i++) {
+      var c = cur[i], t = tgt[i];
+      c.x += (t.x - c.x) * k; c.y += (t.y - c.y) * k; c.z += (t.z - c.z) * k;
+      c.ry += (t.ry - c.ry) * k; c.rx += (t.rx - c.rx) * k;
+      els[i].style.transform = "translate3d(" + c.x.toFixed(1) + "px," + c.y.toFixed(1) + "px," + c.z.toFixed(1) + "px) rotateY(" + deg(c.ry).toFixed(2) + "deg) rotateX(" + deg(c.rx).toFixed(2) + "deg)";
+    }
+    if (!dragging) {
+      if (W.goalRy !== null) { W.ry += (W.goalRy - W.ry) * 0.08; }
+      else if (Math.abs(W.vx) > 0.01 || Math.abs(W.vy) > 0.01) { W.ry += W.vx; W.rx += W.vy; W.vx *= 0.94; W.vy *= 0.94; clampRx(); }
+      else if (mode !== "wall" && !reduce && !panelOpen && !hoverCard) { W.ry += 0.1; }
+      if (W.goalRx !== null) { W.rx += (W.goalRx - W.rx) * 0.08; }
+    }
+    W.ox += (W.oxGoal - W.ox) * 0.1;
+    var s = fitScale() * W.zoom;
+    world.style.transform = "translate3d(" + W.ox.toFixed(1) + "px,0,-250px) scale(" + s.toFixed(3) + ") rotateX(" + W.rx.toFixed(2) + "deg) rotateY(" + W.ry.toFixed(2) + "deg)";
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- drawer ---------- */
+  var panel = document.getElementById("panel"), scrim = document.getElementById("scrim"), pbody = document.getElementById("pbody");
+  var pk = document.getElementById("pk"), pt = document.getElementById("pt");
+  var openIdx = -1;
+
+  function openIndex(i) { location.hash = CARDS[i].slug; }
+  function showPanel(i) {
+    var c = CARDS[i], g = GROUPS[c.grp];
+    openIdx = i;
+    panel.style.setProperty("--gc", "var(--" + (c.grp === "kit" ? "teal" : c.grp === "media" ? "blue" : c.grp === "profile" ? "saffron" : "ink") + ")");
+    pk.textContent = String(i + 1).padStart(2, "0") + " / " + String(N).padStart(2, "0") + " · " + g.label;
+    pt.textContent = c.title;
+    pbody.innerHTML = c.html();
+    pbody.scrollTop = 0;
+    panel.classList.add("open"); scrim.classList.add("on");
+    panel.setAttribute("aria-hidden", "false"); panel.inert = false;
+    panelOpen = true;
+    W.oxGoal = window.innerWidth > 1000 ? -Math.min(360, window.innerWidth * 0.2) : 0;
+    document.title = c.title + " · Fatima Zahra Azzabi hyperdoc";
+    try { pt.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+  function hidePanel() {
+    panel.classList.remove("open"); scrim.classList.remove("on");
+    panel.setAttribute("aria-hidden", "true"); panel.inert = true;
+    panelOpen = false; openIdx = -1; W.oxGoal = 0;
+    document.title = "Fatima Zahra Azzabi hyperdoc";
+  }
+  function closeAndClearHash() {
+    hidePanel();
+    if (location.hash) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { location.hash = ""; } }
+  }
+  function route() {
+    var s = location.hash.replace("#", "");
+    var idx = -1;
+    CARDS.forEach(function (c, i) { if (c.slug === s) { idx = i; } });
+    if (idx >= 0) { showPanel(idx); } else if (panelOpen) { hidePanel(); }
+  }
+  window.addEventListener("hashchange", route);
+  document.getElementById("pclose").addEventListener("click", closeAndClearHash);
+  scrim.addEventListener("click", closeAndClearHash);
+  document.getElementById("pprev").addEventListener("click", function () { openIndex((openIdx - 1 + N) % N); });
+  document.getElementById("pnext").addEventListener("click", function () { openIndex((openIdx + 1) % N); });
+  document.getElementById("prog").addEventListener("click", function () { location.hash = "checklist"; });
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && panelOpen) { closeAndClearHash(); }
+    else if (!panelOpen && e.key === "ArrowLeft") { W.goalRy = null; W.ry -= 12; }
+    else if (!panelOpen && e.key === "ArrowRight") { W.goalRy = null; W.ry += 12; }
+  });
+
+  /* delegated actions inside the drawer */
+  pbody.addEventListener("click", function (e) {
+    var t = e.target;
+    var tab = t.closest("[data-tab]");
+    if (tab) {
+      var which = tab.dataset.tab;
+      Array.prototype.forEach.call(pbody.querySelectorAll("[data-tab]"), function (b) { b.setAttribute("aria-selected", b.dataset.tab === which ? "true" : "false"); });
+      Array.prototype.forEach.call(pbody.querySelectorAll("[data-pane]"), function (p) { p.hidden = p.dataset.pane !== which; });
+      return;
+    }
+    var cp = t.closest("[data-copy]");
+    if (cp) {
+      var src = document.getElementById(cp.dataset.copy);
+      var txt = src ? src.innerText : "";
+      var done = function (msg) { var old = cp.textContent; cp.textContent = msg; setTimeout(function () { cp.textContent = old; }, 1600); };
+      var fallback = function () {
+        try { var r = document.createRange(); r.selectNodeContents(src); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); done("Selected, press Ctrl+C"); } catch (err) { done("Select the text"); }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function () { done("Copied"); }, fallback); } else { fallback(); }
+      return;
+    }
+  });
+  pbody.addEventListener("change", function (e) {
+    var cb = e.target.closest("[data-check]");
+    if (cb) { setCheck(cb.dataset.check, cb.checked); }
+  });
+
+  updateProgress();
+  if (!location.hash) { try { history.replaceState(null, "", "#home"); } catch (e) { /* ignore */ } }
+  route();
+})();
+</script>
+</body>
+</html>
