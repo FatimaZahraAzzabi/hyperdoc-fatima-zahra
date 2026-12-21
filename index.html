@@ -490,7 +490,7 @@ th { font: 500 11px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: 
     document.getElementById("progBar").style.width = (100 * n / CHECKS.length) + "%";
   }
   function chips(list) { return '<div class="chips">' + list.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>"; }
-  var VSRC = { intro: "videos/Video1_Hyperdoc.mp4", resume: "videos/Video2_Resume.mp4", pitch: "videos/Video3_Pitch.mp4" };
+  var VSRC = { intro: "Video1_Hyperdoc.mp4", resume: "Video2_Resume.mp4", pitch: "Video3_Pitch.mp4" };
   var VLEN = { intro: "42 s", resume: "59 s", pitch: "1 min 54" };
   function vslot(key, label) {
     return '<div class="vid wide"><video class="player" controls preload="metadata" playsinline src="' + VSRC[key] + '" aria-label="' + esc(label) + '"></video>' +
